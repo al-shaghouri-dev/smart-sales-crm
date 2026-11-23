@@ -866,3 +866,32 @@ a.kpi:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(
 .recovery-grid { list-style: none; margin: 12px 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .recovery-grid code { display: block; text-align: center; padding: 8px; border-radius: 8px; background: var(--surface-2); font-size: 14px; letter-spacing: .05em; }
 .card-head h2 .badge { margin: 0; }
+
+/* ---------- Sign-in brand panel showcase ---------- */
+.auth-brand { position: relative; overflow: hidden; background: radial-gradient(900px 500px at 20% 10%, color-mix(in srgb, var(--primary) 55%, transparent), transparent 60%), radial-gradient(700px 400px at 90% 90%, rgba(6, 182, 212, .25), transparent 60%), #071026; }
+.auth-showcase { position: relative; flex: 1; display: grid; place-items: center; min-height: 300px; }
+.showcase-card { width: min(440px, 92%); padding: 18px; border-radius: 18px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .6); backdrop-filter: blur(8px); animation: floatY 7s ease-in-out infinite; }
+.showcase-bar { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+.showcase-bar i { width: 9px; height: 9px; border-radius: 50%; background: #f87171; }
+.showcase-bar i:nth-child(2) { background: #fbbf24; } .showcase-bar i:nth-child(3) { background: #4ade80; }
+.showcase-bar span { margin-inline-start: auto; font-weight: 800; font-size: 12px; letter-spacing: .12em; padding: 2px 8px; border-radius: 6px; background: linear-gradient(135deg, #06b6d4, var(--primary)); }
+.showcase-chart { width: 100%; height: 90px; display: block; margin-bottom: 12px; direction: ltr; }
+.showcase-features { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.showcase-features li { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; padding: 8px; border-radius: 10px; background: rgba(255, 255, 255, .06); }
+.showcase-features li span { flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; color: #fff; }
+.showcase-features .tone-blue span { background: #3b82f6; } .showcase-features .tone-purple span { background: #8b5cf6; }
+.showcase-features .tone-orange span { background: #f59e0b; } .showcase-features .tone-green span { background: #22c55e; }
+.showcase-channels { display: flex; flex-wrap: wrap; gap: 6px; direction: ltr; justify-content: center; }
+.showcase-channels .ch { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .18); }
+.ch-telegram { color: #7dd3fc; } .ch-whatsapp { color: #86efac; } .ch-instagram { color: #f9a8d4; } .ch-messenger { color: #a5b4fc; }
+.showcase-float { position: absolute; display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700; background: rgba(13, 26, 58, .85); border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .6); }
+.showcase-float svg { color: #38bdf8; }
+.showcase-float-a { top: 8%; inset-inline-end: 4%; animation: floatY 6s ease-in-out infinite reverse; }
+.showcase-float-b { bottom: 6%; inset-inline-start: 2%; animation: floatY 8s ease-in-out infinite; }
+.showcase-float-b svg { color: #4ade80; }
+@keyframes floatY { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.auth-switch { margin-top: 26px; text-align: center; font-size: 12.5px; }
+.auth-switch a { color: var(--muted); font-weight: 500; }
+.admin-entry { display: inline-flex; align-items: center; gap: 4px; opacity: .55; font-size: 12px; transition: opacity .2s; }
+.admin-entry:hover { opacity: 1; text-decoration: none; }
+@media (max-height: 760px) { .showcase-float { display: none; } .auth-showcase { min-height: 0; } }

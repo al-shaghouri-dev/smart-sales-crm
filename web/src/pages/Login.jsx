@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { KeyRound, ShieldCheck } from 'lucide-react';
+import { BarChart3, Kanban, KeyRound, MessagesSquare, ShieldCheck, Users } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { Button, Field } from '../components/ui';
 import { LanguageSwitcher, ThemeToggle } from '../components/Preferences';
@@ -9,6 +9,37 @@ import { BrandMark } from '../components/Layout';
 import { errorMessage } from '../lib/i18n';
 
 export const localizedText = (value, locale) => (value && (value[locale] || value.en || value.ar)) || '';
+
+/** Decorative product preview for the brand panel (illustration only — no real data). */
+function AuthShowcase() {
+  const { t } = useTranslation();
+  const features = [
+    { icon: MessagesSquare, label: t('auth.showcase.inbox'), tone: 'blue' },
+    { icon: Users, label: t('auth.showcase.customers'), tone: 'purple' },
+    { icon: Kanban, label: t('auth.showcase.pipeline'), tone: 'orange' },
+    { icon: BarChart3, label: t('auth.showcase.reports'), tone: 'green' }
+  ];
+  return (
+    <div className="auth-showcase" aria-hidden>
+      <div className="showcase-card">
+        <div className="showcase-bar"><i /><i /><i /><span>CRM</span></div>
+        <svg className="showcase-chart" viewBox="0 0 300 90" preserveAspectRatio="none">
+          <defs><linearGradient id="scg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#38bdf8" stopOpacity=".55" /><stop offset="1" stopColor="#38bdf8" stopOpacity="0" /></linearGradient></defs>
+          <path d="M0,70 C30,62 45,48 70,52 C95,56 110,34 140,38 C170,42 185,22 215,26 C245,30 265,12 300,8 L300,90 L0,90 Z" fill="url(#scg)" />
+          <path d="M0,70 C30,62 45,48 70,52 C95,56 110,34 140,38 C170,42 185,22 215,26 C245,30 265,12 300,8" fill="none" stroke="#7dd3fc" strokeWidth="2.5" strokeLinecap="round" />
+        </svg>
+        <ul className="showcase-features">
+          {features.map(f => <li key={f.label} className={`tone-${f.tone}`}><span><f.icon size={16} /></span>{f.label}</li>)}
+        </ul>
+        <div className="showcase-channels">
+          {['Telegram', 'WhatsApp', 'Instagram', 'Messenger'].map(c => <span key={c} className={`ch ch-${c.toLowerCase()}`}>{c}</span>)}
+        </div>
+      </div>
+      <div className="showcase-float showcase-float-a"><MessagesSquare size={16} /><span>{t('auth.showcase.newMessage')}</span></div>
+      <div className="showcase-float showcase-float-b"><BarChart3 size={16} /><span>{t('auth.showcase.liveReports')}</span></div>
+    </div>
+  );
+}
 
 /** Two-column branded shell shared by sign-in, registration, recovery and invitation pages. */
 export function AuthShell({ heading, subheading, children }) {
@@ -26,6 +57,7 @@ export function AuthShell({ heading, subheading, children }) {
             {tagline && <small>{tagline}</small>}
           </div>
         </div>
+        <AuthShowcase />
         <div className="auth-brand-copy">
           <h1>{heading}</h1>
           <p>{subheading}</p>
@@ -117,6 +149,11 @@ export default function Login({ kind = 'company' }) {
         <div className="auth-links">
           <Link to="/forgot-password">{t('auth.forgotPassword')}</Link>
           {!admin && platform.registrationEnabled && <span>{t('auth.noAccount')} <Link to="/register">{t('auth.registerCompany')}</Link></span>}
+        </div>
+        <div className="auth-switch">
+          {admin
+            ? <Link to="/login">{t('auth.backToWorkspaceLogin')}</Link>
+            : <Link to="/admin/login" className="admin-entry"><ShieldCheck size={12} aria-hidden />{t('auth.adminEntry')}</Link>}
         </div>
       </form>
       )}

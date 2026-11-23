@@ -267,7 +267,17 @@
     "useAuthenticator": "Use the authenticator app",
     "useRecovery": "Lost your phone? Use a recovery code",
     "backToSignIn": "Back to sign-in",
-    "switchToAdminNote": "You are signed in to a workspace as {{email}}. Signing in here opens the admin console instead."
+    "switchToAdminNote": "You are signed in to a workspace as {{email}}. Signing in here opens the admin console instead.",
+    "showcase": {
+      "inbox": "All conversations in one inbox",
+      "customers": "Customers and their full history",
+      "pipeline": "Sales pipeline and orders",
+      "reports": "Live reports and team performance",
+      "newMessage": "New message",
+      "liveReports": "Live reports"
+    },
+    "adminEntry": "Administration",
+    "backToWorkspaceLogin": "← Company sign-in"
   },
   "nav": {
     "workspace": "Workspace",
