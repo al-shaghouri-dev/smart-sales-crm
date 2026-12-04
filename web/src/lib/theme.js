@@ -57,7 +57,11 @@ export function applyBranding({ primary, secondary, accent, font, faviconUrl, ti
       document.head.appendChild(link);
     }
   }
-  if (title) document.title = title;
+  if (title) {
+    document.title = title;
+    const appTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (appTitle) appTitle.setAttribute('content', title);
+  }
   const icon = document.querySelector('link[rel="icon"]');
-  if (icon) icon.href = faviconUrl || 'data:,';
+  if (icon) icon.href = faviconUrl || '/app-icon.png';
 }

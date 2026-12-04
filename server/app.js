@@ -117,6 +117,39 @@ function createApp(config, options = {}) {
   app.use('/api/platform', require('./routes/platform').platformRoutes(deps));
   app.use('/api', (_req, _res, next) => next(new AppError(404, 'common.not_found', 'Not found')));
 
+  // Home-screen icon and web-app manifest. The uploaded platform logo (PNG/JPEG) becomes the app icon;
+  // otherwise the built-in Smart Sales CRM icon is used. Always revalidated so a new logo shows up.
+  const platformLook = () => db.withContext({}, trx => trx('platform_settings').where({ id: 1 }).first('app_name', 'logo_url')).catch(() => null);
+  const uploadedLogo = s => {
+    const m = /^\/uploads\/(platform\/[A-Za-z0-9._-]+\.(png|jpe?g))$/i.exec(s?.logo_url || '');
+    if (!m) return null;
+    const file = path.join(config.uploadsDir, m[1]);
+    return fs.existsSync(file) ? file : null;
+  };
+  const sendIcon = async (res, size) => {
+    res.set('Cache-Control', 'no-cache');
+    const logo = uploadedLogo(await platformLook());
+    if (logo) return res.sendFile(logo);
+    const builtIn = path.join(WEB_DIST, `app-icon-${size}.png`);
+    if (fs.existsSync(builtIn)) return res.sendFile(builtIn);
+    return res.status(404).end();
+  };
+  app.get(['/apple-touch-icon.png', '/apple-touch-icon-precomposed.png'], (_req, res) => sendIcon(res, 180));
+  app.get('/app-icon.png', (_req, res) => sendIcon(res, 192));
+  app.get('/app-icon-large.png', (_req, res) => sendIcon(res, 512));
+  app.get('/manifest.webmanifest', async (_req, res) => {
+    const s = await platformLook();
+    const name = s?.app_name || 'Smart Sales CRM';
+    res.set('Cache-Control', 'no-cache').type('application/manifest+json').send(JSON.stringify({
+      name, short_name: name,
+      start_url: '/', scope: '/', display: 'standalone', background_color: '#071026', theme_color: '#071026',
+      icons: [
+        { src: '/app-icon.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: '/app-icon-large.png', sizes: '512x512', type: 'image/png', purpose: 'any' }
+      ]
+    }));
+  });
+
   // Built React app (production). In development Vite serves the frontend and proxies /api.
   if (fs.existsSync(WEB_DIST)) {
     // Hashed assets can be cached for a long time; index.html must always be revalidated so a new
