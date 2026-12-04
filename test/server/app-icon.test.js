@@ -24,6 +24,8 @@ describe('Home-screen app icon and manifest', { skip }, () => {
     const m = JSON.parse(man.text);
     assert.equal(m.display, 'standalone');
     assert.equal(m.icons.length, 2);
+    const page1 = (await request(app).get('/login')).text;
+    assert.match(page1, /href="\/apple-touch-icon\.png\?v=b2"/);
 
     await h.createPlatformAdmin('root@platform.test');
     const s = await h.platformLogin(app, 'root@platform.test');
@@ -33,5 +35,12 @@ describe('Home-screen app icon and manifest', { skip }, () => {
     assert.equal(icon.status, 200);
     assert.deepEqual(Buffer.from(icon.body), PNG, 'the uploaded logo is served as the app icon');
     assert.equal((await request(app).get('/app-icon-large.png')).body.length, PNG.length);
+    const m2 = JSON.parse((await request(app).get('/manifest.webmanifest')).text);
+    assert.equal(m2.icons.length, 1);
+    assert.equal(m2.icons[0].type, 'image/png');
+    assert.equal(m2.icons[0].sizes, 'any');
+    const page2 = (await request(app).get('/login')).text;
+    assert.match(page2, /href="\/apple-touch-icon\.png\?v=l[0-9a-z]+"/, 'icon URL changes with the logo');
+    assert.ok(m2.icons[0].src.includes(page2.match(/apple-touch-icon\.png\?v=(l[0-9a-z]+)/)[1]));
   });
 });

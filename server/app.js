@@ -137,16 +137,26 @@ function createApp(config, options = {}) {
   app.get(['/apple-touch-icon.png', '/apple-touch-icon-precomposed.png'], (_req, res) => sendIcon(res, 180));
   app.get('/app-icon.png', (_req, res) => sendIcon(res, 192));
   app.get('/app-icon-large.png', (_req, res) => sendIcon(res, 512));
+  /** Version tag for icon URLs: changes when the logo changes, so phones and Cloudflare fetch the new one. */
+  const iconVersion = async () => {
+    const logo = uploadedLogo(await platformLook());
+    if (!logo) return 'b2';
+    try { return `l${Math.floor(fs.statSync(logo).mtimeMs).toString(36)}`; } catch { return 'b2'; }
+  };
   app.get('/manifest.webmanifest', async (_req, res) => {
     const s = await platformLook();
     const name = s?.app_name || 'Smart Sales CRM';
+    const logo = uploadedLogo(s);
+    const v = await iconVersion();
+    // Declared type/size must match the real file, otherwise some phones ignore the icon.
+    const icons = logo
+      ? [{ src: `/app-icon-large.png?v=${v}`, sizes: 'any', type: /\.png$/i.test(logo) ? 'image/png' : 'image/jpeg', purpose: 'any' }]
+      : [
+        { src: `/app-icon.png?v=${v}`, sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: `/app-icon-large.png?v=${v}`, sizes: '512x512', type: 'image/png', purpose: 'any' }
+      ];
     res.set('Cache-Control', 'no-cache').type('application/manifest+json').send(JSON.stringify({
-      name, short_name: name,
-      start_url: '/', scope: '/', display: 'standalone', background_color: '#071026', theme_color: '#071026',
-      icons: [
-        { src: '/app-icon.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-        { src: '/app-icon-large.png', sizes: '512x512', type: 'image/png', purpose: 'any' }
-      ]
+      name, short_name: name, start_url: '/', scope: '/', display: 'standalone', background_color: '#071026', theme_color: '#071026', icons
     }));
   });
 
@@ -158,7 +168,16 @@ function createApp(config, options = {}) {
       index: false,
       setHeaders: (res, file) => res.set('Cache-Control', /[\\/]assets[\\/]/.test(file) ? 'public, max-age=31536000, immutable' : 'no-cache')
     }));
-    app.get('/{*splat}', (_req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(WEB_DIST, 'index.html')); });
+    // index.html with versioned icon/manifest links (see iconVersion).
+    let indexHtml = null;
+    app.get('/{*splat}', async (_req, res, next) => {
+      try {
+        if (indexHtml === null) indexHtml = fs.readFileSync(path.join(WEB_DIST, 'index.html'), 'utf8');
+        const v = await iconVersion();
+        const html = indexHtml.replace(/href="\/(apple-touch-icon\.png|app-icon\.png|manifest\.webmanifest)"/g, `href="/$1?v=${v}"`);
+        res.set('Cache-Control', 'no-cache').type('html').send(html);
+      } catch (error) { next(error); }
+    });
   }
 
   // eslint-disable-next-line no-unused-vars
